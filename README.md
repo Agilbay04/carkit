@@ -9,8 +9,6 @@ Workspace local-first tanpa akun yang berfokus pada persiapan karier.
 - **Sign:** gambar, tulis, atau unggah tanda tangan visual; simpan beberapa varian, ekspor PNG, pakai di surat, atau tempelkan ke PDF offering.
 - **Alat PDF:** gabung, pisah, ekstrak, urutkan, dan kompresi raster opsional. File tidak diunggah.
 
-Modul Sitasi sudah dihapus dari aplikasi. Data Sitasi lama tidak dihapus diam-diam dan masih dapat dipulihkan dari cadangan lama.
-
 Tanda tangan di carkit adalah **tanda tangan visual**, bukan sertifikat kriptografis. Hasil PDF/Word atau PDF yang ditempeli tanda tangan tidak otomatis tersertifikasi secara hukum.
 
 Pengaturan data mencakup ekspor, gabungkan tanpa menimpa ID, ganti semua, dan reset. Cadangan JSON memuat data pribadi tanpa enkripsi; PDF dan foto sumber tidak disimpan sebagai file mentah.
