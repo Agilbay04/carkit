@@ -1,0 +1,141 @@
+/* Linear reference: quiet borders, distinct text hierarchy, compact labeled status markers.
+   Form controls are styled here only inside .jobs-page so no other feature changes appearance. */
+.jobs-page { --jobs-control-border: color-mix(in srgb, var(--line) 62%, var(--muted)); --jobs-radius: 9px; --jobs-control-height: 46px; min-width: 0; }
+.jobs-page .jobs-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.jobs-page .jobs-heading h1 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.12; margin-block: .28rem .45rem; }
+.jobs-page .jobs-heading p:last-child { font-size: .93rem; }
+.jobs-page .jobs-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 0 0 1.3rem; }
+.jobs-page .jobs-metrics > div { padding: .8rem clamp(.5rem, 2vw, 1.05rem); }
+.jobs-page .jobs-metrics > div + div { border-inline-start: 1px solid var(--line); }
+.jobs-page .jobs-metrics dt { color: var(--muted); font-size: .78rem; font-weight: 730; overflow-wrap: anywhere; }
+.jobs-page .jobs-metrics dd { margin: .14rem 0 0; font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.jobs-page .jobs-metrics [data-stage] dt::before { content: ''; display: inline-block; width: .45rem; height: .45rem; border-radius: 100%; margin-inline-end: .32rem; vertical-align: .05em; background: var(--job-stage); }
+.jobs-page .jobs-worklist { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.jobs-page .jobs-worklist-head, .jobs-page .jobs-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding: .8rem 1rem; border-block-end: 1px solid var(--line); }
+.jobs-page .jobs-worklist-head { justify-content: space-between; }
+.jobs-page .jobs-worklist-head p { font-size: .78rem; }
+.jobs-page .jobs-worklist-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.jobs-page .jobs-views { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+.jobs-page .jobs-views button { cursor: pointer; padding-inline: .8rem; min-height: 44px; min-width: 44px; border-radius: 5px; color: var(--muted); font-size: .86rem; font-weight: 730; }
+.jobs-page .jobs-views button[aria-pressed=true] { background: var(--tint); color: var(--accent); }
+.jobs-page .jobs-empty { padding: 2.2rem 1rem; text-align: center; }
+.jobs-page .jobs-empty h3 { font-weight: 800; }
+.jobs-page .jobs-empty p { font-size: .9rem; margin: .3rem auto .75rem; }
+
+/* ---------- Form controls: filters, board cards, editor dialog ---------- */
+/* Labels sit above their control: small, bold, full-contrast ink so they read as headings of the field. */
+/* The label is a block, not a grid: the text and the required marker stay on one line, and only the control
+   underneath becomes block-level, so a long label wraps without ever stranding the asterisk on its own row. */
+.jobs-page :is(.jobs-filters, .jobs-fields) label { display: block; min-width: 0; color: var(--ink); font-size: .84rem; line-height: 1.3; font-weight: 750; }
+.jobs-page :is(.jobs-filters, .jobs-fields) label > :is(input, select, textarea) { margin-block-start: .34rem; }
+.jobs-page :is(.jobs-filters, .jobs-fields) { align-items: start; }
+.jobs-page .jobs-filters { align-items: flex-end; }
+.jobs-page .jobs-filters label:first-child { flex: 1 1 16rem; }
+.jobs-page .jobs-filters label:nth-child(2) { flex: 0 1 13rem; }
+.jobs-page .jobs-filters .button { min-height: var(--jobs-control-height); border-radius: var(--jobs-radius); }
+
+.jobs-page :is(.jobs-filters, .jobs-fields, .jobs-board-card) :is(input:not([type=checkbox]),select,textarea) { display:block; width:100%; margin:0; }
+.jobs-page .jobs-fields label:has(input[type=checkbox]) { display:flex; align-items:center; gap:8px; }
+.jobs-page :is(.jobs-filters, .jobs-fields) input[type=date] { font-variant-numeric: tabular-nums; color-scheme: inherit; }
+.jobs-page :is(.jobs-filters, .jobs-fields) input[type=date]::-webkit-date-and-time-value { text-align: start; }
+/* Calendar glyph: Chromium draws it near-black, so invert it in the dark theme (the global rule above does the same). */
+.jobs-page :is(.jobs-filters, .jobs-fields) input[type=date]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .9; padding: .35rem; margin-inline-end: -.35rem; }
+:root[data-theme=dark] .jobs-page :is(.jobs-filters, .jobs-fields) input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 1; }
+@media (forced-colors: active) { .jobs-page :is(.jobs-filters, .jobs-fields) input[type=date]::-webkit-calendar-picker-indicator { filter: none; } }
+:root[data-theme=dark] .jobs-page :is(.jobs-filters, .jobs-fields) input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1); }
+.jobs-page .jobs-fields textarea { min-height: 6.25rem; line-height: 1.5; resize: vertical; }
+/* Required marker: inline accent asterisk right after the label text (the visible word for screen readers is .jobs-sr). */
+.jobs-page .jobs-required { display: inline; margin-inline-start: .12em; color: var(--accent); font-weight: 800; }
+.jobs-page .jobs-fields input[type=url] { font-variant-ligatures: none; }
+
+/* ---------- Table ---------- */
+.jobs-page .jobs-table-scroll, .jobs-page .jobs-board { max-width: 100%; overflow-x: auto; }
+.jobs-page .jobs-table-scroll:focus-visible, .jobs-page .jobs-board:focus-visible { outline-offset: -3px; }
+.jobs-page .jobs-table { width: 100%; border-collapse: collapse; text-align: start; font-size: .84rem; }
+.jobs-page .jobs-table th, .jobs-page .jobs-table td { padding: .05rem .8rem; min-width: 7.5rem; text-align: start; overflow-wrap: anywhere; }
+.jobs-page .jobs-table td:nth-child(4), .jobs-page .jobs-table th:nth-child(4) { white-space: nowrap; }
+.jobs-page .jobs-table th { background: var(--paper); color: var(--muted); font-size: .76rem; font-weight: 800; }
+.jobs-page .jobs-table th button { text-align: start; min-height: 44px; white-space: nowrap; cursor: pointer; }
+.jobs-page .jobs-table th button:hover, .jobs-page .jobs-table th[aria-sort] button { color: var(--accent); }
+.jobs-page .jobs-table td { border-top: 1px solid var(--line); padding-block: .15rem; color: var(--muted); }
+.jobs-page .jobs-table tr:focus-within td, .jobs-page .jobs-table tbody tr:hover td { background: var(--paper); }
+.jobs-page .jobs-title-button { text-align: start; cursor: pointer; min-height: 44px; color: var(--ink); font-weight: 800; overflow-wrap: anywhere; min-width: 0; }
+.jobs-page .jobs-title-button:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---------- Status markers ---------- */
+.jobs-page [data-stage=wishlist] { --job-stage: #708096; }
+.jobs-page [data-stage=applied] { --job-stage: #3681cf; }
+.jobs-page [data-stage=screening] { --job-stage: #8b67c3; }
+.jobs-page [data-stage=interview] { --job-stage: #b9761e; }
+.jobs-page [data-stage=offer] { --job-stage: #318961; }
+.jobs-page [data-stage=rejected] { --job-stage: #bf5b65; }
+.jobs-page .jobs-status { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; color: var(--ink); font-weight: 700; }
+.jobs-page .jobs-status::before { content: ''; flex: none; width: .58rem; height: .58rem; border: 2px solid var(--job-stage); border-radius: 50%; background: color-mix(in srgb, var(--job-stage) 28%, transparent); }
+
+/* ---------- Board ---------- */
+.jobs-page .jobs-board-help { padding: .8rem 1rem 0; font-size: .79rem; }
+.jobs-page .jobs-board { display: grid; grid-template-columns: repeat(6, minmax(10rem, 1fr)); gap: .65rem; padding: .8rem 1rem 1rem; }
+.jobs-page .jobs-lane { min-height: 14rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .55rem; }
+.jobs-page .jobs-lane[data-over=true] { border-color: var(--accent); background: var(--tint); }
+.jobs-page .jobs-lane > header { display: flex; justify-content: space-between; align-items: center; gap: .4rem; color: var(--muted); font-size: .8rem; padding: .25rem .2rem .6rem; }
+.jobs-page .jobs-lane-empty { padding: .8rem .3rem; font-size: .78rem; }
+.jobs-page .jobs-board-card { min-width: 0; margin-block-end: .5rem; padding: .45rem .65rem .7rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); font-size: .83rem; overflow-wrap: anywhere; }
+.jobs-page .jobs-board-card[data-dragging=true] { opacity: .42; }
+.jobs-page .jobs-card-title { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+.jobs-page .jobs-card-title .jobs-title-button { flex: 1; }
+.jobs-page .jobs-grip { flex: none; color: var(--muted); font-size: 1.15rem; display: grid; place-items: center; width: 44px; min-height: 44px; cursor: grab; touch-action: none; user-select: none; margin-inline-end: -.45rem; }
+.jobs-page .jobs-grip:active { cursor: grabbing; }
+.jobs-page .jobs-card-meta { font-size: .76rem; display: grid; gap: .2rem; margin-top: .35rem; }
+.jobs-page .jobs-board-card select { margin-block-start: .65rem; font-size: 1rem; padding-inline: .65rem 2rem; }
+.jobs-page .jobs-drag-preview { border-color: var(--accent); box-shadow: 0 3px 10px #0002; }
+
+/* ---------- Messages ---------- */
+.jobs-page .jobs-message { margin: .7rem 1rem; padding: .55rem .7rem; border-radius: 6px; background: var(--tint); color: var(--ink); font-size: .85rem; overflow-wrap: anywhere; }
+.jobs-page .jobs-message .button { margin-top: .45rem; }
+.jobs-page .jobs-error, .jobs-page .jobs-error p { color: var(--danger); }
+.jobs-page .jobs-success { border-inline-start: 3px solid var(--accent); }
+
+/* ---------- Editor dialog ---------- */
+.jobs-page .jobs-editor { position: fixed; inset: 0; margin: auto; width: min(35rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 1.1rem; overscroll-behavior: contain; }
+.jobs-page .jobs-editor::backdrop { background: #08122896; }
+.jobs-page .jobs-editor-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.jobs-page .jobs-editor-head h2 { margin: 0; }
+.jobs-page .jobs-editor-head p, .jobs-page .jobs-field-help { font-size: .8rem; }
+.jobs-page .jobs-editor-head p { margin: .25rem 0 0; }
+.jobs-page .jobs-icon-button { flex: none; width: 44px; min-height: 44px; padding: 0; font-size: 1.35rem; line-height: 1; font-weight: 600; border-radius: 9px; }
+.jobs-page .jobs-fields { display: grid; gap: .85rem .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; border: 0; margin: 0; padding: 0; }
+.jobs-page .jobs-field-wide { grid-column: 1 / -1; }
+.jobs-page .jobs-field-help { margin-block: .4rem 0; }
+.jobs-page .jobs-text-link { color: var(--accent); display: inline-block; text-decoration: underline; text-underline-offset: 2px; padding-block: .45rem; font-weight: 700; overflow-wrap: anywhere; min-height: 44px; }
+.jobs-page .jobs-text-link:hover { text-decoration-thickness: 2px; }
+.jobs-page .jobs-editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1rem; }
+.jobs-page .jobs-editor-actions .button { border-radius: var(--jobs-radius); padding-inline: 1rem; }
+.jobs-page .jobs-delete { margin-inline-end: auto; }
+.jobs-page .jobs-delete-confirm { margin-top: .8rem; padding: .8rem; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); font-size: .88rem; }
+.jobs-page .jobs-delete-confirm p { color: var(--ink); font-weight: 650; }
+.jobs-page .jobs-editor .jobs-message { margin-inline: 0; }
+.jobs-page .jobs-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Small screens: single column, full-width controls, 44px targets ---------- */
+@media (max-width: 36rem) {
+  .jobs-page .jobs-worklist-actions { width: 100%; }
+  .jobs-page .jobs-worklist-actions > .button { flex: 1 1 auto; }
+  .jobs-page .jobs-views { flex: 1 1 auto; }
+  .jobs-page .jobs-views button { flex: 1; }
+  .jobs-page .jobs-worklist-head, .jobs-page .jobs-filters { padding-inline: .7rem; }
+  .jobs-page .jobs-filters { align-items: stretch; }
+  .jobs-page .jobs-filters label:first-child, .jobs-page .jobs-filters label:nth-child(2) { flex: 1 1 100%; }
+  .jobs-page .jobs-fields { grid-template-columns: minmax(0, 1fr); }
+  .jobs-page .jobs-editor { padding: .95rem; }
+  .jobs-page .jobs-editor-actions { flex-direction: column-reverse; align-items: stretch; }
+  .jobs-page .jobs-editor-actions .jobs-delete { margin-inline-end: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jobs-page :is(.jobs-filters, .jobs-fields, .jobs-board-card) :is(input, select, textarea) { transition: none; }
+}
+@media (forced-colors: active) {
+  .jobs-page :is(.jobs-filters, .jobs-fields, .jobs-board-card) :is(input, select, textarea) { border: 1px solid CanvasText; }
+  .jobs-page :is(.jobs-filters, .jobs-fields, .jobs-board-card) :is(input, select, textarea):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+.jobs-page .jobs-table .jobs-row-actions{min-width:0;width:1%;text-align:center;white-space:nowrap}.jobs-row-delete.button{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0}.jobs-card-title .jobs-row-delete{margin-inline-start:auto;flex:none}
+.jobs-page .jobs-card-title{align-items:start}.jobs-page .jobs-card-title .jobs-title-button{min-width:0;word-break:normal;overflow-wrap:anywhere}.jobs-card-menu.button{flex:none;min-width:44px;min-height:44px;padding:0}.jobs-page .jobs-grip{margin:0 0 0 auto}.jobs-page .jobs-card-meta{gap:4px}

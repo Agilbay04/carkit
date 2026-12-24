@@ -1,0 +1,107 @@
+.carkit-cv { --cv-radius: 12px; min-width: 0; }
+.carkit-cv, .carkit-cv :where(h1,h2,h3,h4,p,a,button,label,legend,small) { overflow-wrap: anywhere; }
+.carkit-cv .button { min-height: 44px; line-height: 1.35; text-align: center; }
+.carkit-cv-top { display: flex; align-items: end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.carkit-cv-top > div { min-width: 0; }
+.carkit-cv-top h1 { line-height: 1.13; margin-block: .35rem .55rem; }
+.carkit-cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.carkit-cv-back, .carkit-cv-local a { color: var(--accent); font-weight: 800; }
+.carkit-cv-back, .carkit-cv-local a { display: inline-flex; align-items: center; min-height: 44px; }
+.carkit-cv-back:hover, .carkit-cv-local a:hover { text-decoration: underline; }
+.carkit-cv-status { display: flex; align-items: center; gap: .5rem; font-weight: 750; font-size: .8rem; }
+.carkit-cv-status::before { content: ''; flex: 0 0 .5rem; height: .5rem; border-radius: 50%; background: var(--accent); }
+.carkit-cv-status[data-status=error] { color: var(--danger); }
+.carkit-cv-status[data-status=error]::before { background: currentColor; }
+.carkit-cv-status[data-status=saving]::before { background: none; border: 1px solid currentColor; }
+.carkit-cv-chrome.notice p + p, .carkit-cv-chrome.notice .carkit-cv-actions { margin-top: .55rem; }
+.carkit-cv-library, .carkit-cv-editor, .carkit-cv-preview { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--cv-radius); }
+.carkit-cv-library > header, .carkit-cv-panel-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.carkit-cv-library > header h2, .carkit-cv-panel-head h2 { margin: 0; font-size: .95rem; letter-spacing: -.015em; }
+.carkit-cv-panel-head > span { color: var(--muted); font-size: .75rem; }
+.carkit-cv-panel-head > div { min-width: 0; flex: 1 1 14rem; }
+.carkit-cv-preview-help { font-size: .78rem; line-height: 1.5; margin-top: 4px; max-width: 54ch; }
+.carkit-cv-library-state { padding: 24px 18px; }
+.carkit-cv-library-state p, .carkit-cv-library-state .button { margin-top: 7px; }
+.carkit-cv-library li + li { border-top: 1px solid var(--line); }
+.carkit-cv-library li a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; min-height: 68px; padding: 12px 18px; color: var(--ink); text-decoration: none; }
+.carkit-cv-library li a:hover { background: var(--tint); }
+.carkit-cv-library li a small { display: block; color: var(--muted); margin-top: 3px; }
+.carkit-cv-file-mark { display: grid; place-items: center; width: 36px; height: 42px; border: 1px solid var(--line); border-radius: 6px; color: var(--accent); font-size: .72rem; font-weight: 800; }
+.carkit-cv-local { margin-top: 12px; font-size: .86rem; }
+.carkit-cv-switch { display: none; }
+.carkit-cv-workbench { display: grid; gap: 18px; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.carkit-cv-form { min-width: 0; border: 0; padding: 0; }
+.carkit-cv-section { display: grid; gap: 16px; padding: 20px 18px; }
+.carkit-cv-section + .carkit-cv-section, .carkit-cv-delete { border-top: 1px solid var(--line); }
+.carkit-cv-section > header p { color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: .1em; margin: 0; }
+.carkit-cv-section h3 { margin: 4px 0 0; font-size: 1.08rem; font-weight: 800; line-height: 1.35; }
+.carkit-cv-section > header .carkit-cv-section-description { color: var(--muted); font-size: .82rem; font-weight: 400; letter-spacing: 0; line-height: 1.55; margin-top: 5px; max-width: 48ch; }
+.carkit-cv-field, .carkit-cv-entry, .carkit-cv-skill { display: grid; gap: 6px; min-width: 0; }
+.carkit-cv-help { color: var(--muted); font-size: .79rem; line-height: 1.45; }
+.carkit-cv-field-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 12px; }
+.carkit-cv-check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-block: 4px; font-size: .86rem; line-height: 1.45; cursor: pointer; }
+.carkit-cv-check input[type=checkbox] { appearance: auto; min-height: 20px; width: 20px; height: 20px; margin: 0; flex: 0 0 20px; accent-color: var(--accent); }
+.carkit-cv-entry { padding: 14px; gap: 13px; border: 1px solid var(--line); border-radius: 10px; }
+.carkit-cv-entry legend { padding: 2px 6px; font-size: .78rem; color: var(--ink); font-weight: 800; text-transform: capitalize; }
+.carkit-cv-skill { gap: 9px; }
+.carkit-cv-skill + .carkit-cv-skill { padding-top: 14px; border-top: 1px solid var(--line); }
+.carkit-cv-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.carkit-cv-entry-actions button { min-width: 44px; }
+.carkit-cv-entry-actions button, .carkit-cv-add { font-size: .82rem; }
+.carkit-cv-add { justify-self: start; color: var(--accent); }
+.carkit-cv-delete { padding: 18px; }
+.carkit-cv-delete .carkit-cv-actions { margin-top: 8px; }
+.carkit-cv-preview { position: sticky; top: 12px; }
+.carkit-cv-stage { display: grid; align-items: start; justify-items: center; padding: clamp(9px, 2vw, 24px); background: var(--paper); border-radius: 0 0 var(--cv-radius) var(--cv-radius); max-height: calc(100dvh - 85px); overflow: auto; container-type: inline-size; }
+.carkit-cv-paper { box-sizing: border-box; width: min(100%, 210mm); aspect-ratio: 210 / 297; min-width: 0; max-width: 100%; background: #fff; color: #202733; color-scheme: light; box-shadow: 0 3px 14px #15233b20; padding: 7.14%; font: 400 clamp(.67rem, 2.4cqi, 11pt)/1.39 Arial, sans-serif; }
+.carkit-cv-paper :where(h2,h3,h4,p) { color: inherit; margin: 0; font-family: inherit; }
+.carkit-cv-paper-header { margin-bottom: .85em; }
+.carkit-cv-paper h2 { font-size: 2.25em; line-height: 1.03; font-weight: 700; letter-spacing: -.035em; margin-bottom: .16em; }
+.carkit-cv-paper h3 { font-size: 1.06em; font-weight: 700; letter-spacing: .025em; padding-bottom: .2em; border-bottom: 1px solid #89909a; margin-bottom: .35em; }
+.carkit-cv-paper h4 { font-size: 1em; font-weight: 700; }
+.carkit-cv-paper section + section { margin-top: .8em; }
+.carkit-cv-paper-entry + .carkit-cv-paper-entry { margin-top: .5em; }
+.carkit-cv-paper-entry-head p { color: #394355; }
+.carkit-cv-paper-entry-head + :is(ul,p) { margin-top: .24em; }
+.carkit-cv-paper ul { list-style: disc outside; padding-inline-start: 1.3em; }
+.carkit-cv-paper li + li { margin-top: .12em; }
+.carkit-cv-paper-prose { white-space: pre-wrap; }
+.cv-justify { text-align: justify; text-align-last: start; }
+.carkit-cv-paper-empty { display: grid; min-height: 10em; place-content: center; text-align: center; padding: 8px; color: #45546a; border: 1px dashed #aeb9c8; }
+.carkit-cv-paper-empty strong { color: #202733; }
+
+@container (max-width: 350px) { .carkit-cv-paper { padding: 6.5%; } }
+@media (max-width: 61rem) {
+  .carkit-cv-switch { display: flex; gap: 8px; margin: 0 0 12px; }
+  .carkit-cv-switch button { flex: 1; }
+  .carkit-cv-switch button[aria-pressed=true] { background: var(--tint); color: var(--accent); border-color: var(--accent); }
+  .carkit-cv-workbench { grid-template-columns: minmax(0, 1fr); }
+  .carkit-cv-preview { position: static; }
+  .carkit-cv-stage { max-height: none; }
+  .carkit-cv-workbench[data-mode=edit] .carkit-cv-preview,
+  .carkit-cv-workbench[data-mode=preview] .carkit-cv-editor { display: none; }
+}
+@media (max-width: 25rem) {
+  .carkit-cv-section { padding: 18px 14px; }
+  .carkit-cv-entry { padding: 12px; }
+  .carkit-cv-library > header, .carkit-cv-panel-head { padding-inline: 14px; }
+  .carkit-cv-library li a { padding-inline: 14px; }
+  .carkit-cv-field-pair { grid-template-columns: minmax(0, 1fr); }
+  .carkit-cv-entry-actions > .button:not(.danger) { padding-inline: 10px; }
+}
+
+@page carkit-cv-sheet { size: A4; margin: 15mm; }
+@media print {
+  html:has(.carkit-cv-paper), body:has(.carkit-cv-paper) { background: #fff; color-scheme: light; }
+  body:has(.carkit-cv-paper) :is(#root, .shell, .workspace, main, .carkit-cv, .carkit-cv-workbench, .carkit-cv-preview, .carkit-cv-stage) {
+    display: block !important; position: static; min-height: 0; max-height: none; min-width: 0; max-width: none;
+    width: auto; overflow: visible; margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff; container-type: normal;
+  }
+  body:has(.carkit-cv-paper) :is(#root, .shell, .workspace, main, .carkit-cv, .carkit-cv-workbench, .carkit-cv-preview, .carkit-cv-stage)
+    > :not(:has(.carkit-cv-paper), .carkit-cv-paper),
+  .carkit-cv .carkit-cv-paper-empty { display: none !important; }
+  .carkit-cv .carkit-cv-paper { page: carkit-cv-sheet; display: block; width: auto; max-width: none; aspect-ratio: auto; padding: 0; margin: 0; box-shadow: none; font-size: 11pt; color: #151515; }
+  .carkit-cv-paper :is(h2,h3,h4,.carkit-cv-paper-entry-head) { break-after: avoid; }
+  .carkit-cv-paper :is(p,li) { orphans: 2; widows: 2; white-space: normal; }
+  .carkit-cv-paper .carkit-cv-paper-prose { white-space: pre-wrap; }
+}

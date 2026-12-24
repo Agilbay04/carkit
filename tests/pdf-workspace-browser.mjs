@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,readFile} from 'node:fs/promises';
+import {PDFDocument,StandardFonts} from 'pdf-lib';
+const require=createRequire(process.env.CV_PLAYWRIGHT||process.env.HOME+'/works/Mattermost-Agent/package.json');
+const {chromium}=require('playwright');
+const base=process.env.CV_BASE||'http://127.0.0.1:4293';
+const browser=await chromium.launch({executablePath:process.env.CARKIT_CHROMIUM||process.env.CASTUD_CHROMIUM,headless:true});
+const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+const click=name=>p.getByRole('button',{name,exact:true}).click();
+const select=async mode=>{const id=await p.locator('.pdf-modern select').first().getAttribute('id');await p.locator('#'+id).selectOption(mode);};
+const add=async(name,doc,append=false)=>{
+ const buffer=Buffer.from(await doc.save());
+ await p.locator('.pdf-modern input[type=file]').first().setInputFiles({name,mimeType:'application/pdf',buffer});
+ await p.getByText(name,{exact:true}).first().waitFor();return buffer;
+};
+const pdf=async(text,count)=>{const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);for(let i=0;i<count;i++)doc.addPage([420,594]).drawText(`${text} ${i+1}`,{x:35,y:500,font,size:16});return doc;};
+const fixture=async(name,count=4)=>{const doc=await pdf(name,count);return {doc,buffer:Buffer.from(await doc.save())};};
+try{
+ await p.goto(base+'/#/pdf');await p.getByRole('heading',{name:'Alat PDF',exact:true}).waitFor();
+ const a=await pdf('FIRST',2),b=await pdf('SECOND',1);
+ await add('first.pdf',a);await add('second.pdf',b,true);
+ assert.equal(await p.locator('.pdf-modern input[type=file]').count(),1);assert.equal(await p.locator('.pdf-modern input[type=file]').getAttribute('multiple'),'');assert.equal(await p.locator('.pdf-inputs li').count(),2);
+ await p.waitForFunction(()=>document.querySelectorAll('.pdf-merge-previews canvas:not([hidden])').length===3);
+ let event=p.waitForEvent('download');await click('Gabungkan PDF');await p.locator('.pdf-results a').waitFor();event=p.waitForEvent('download');await p.locator('.pdf-results a').click();let download=await event;
+ let doc=await PDFDocument.load(await readFile(await download.path()));assert.equal(doc.getPageCount(),3);
+ await click('Turunkan first.pdf');event=p.waitForEvent('download');await click('Gabungkan PDF');await p.locator('.pdf-results a').waitFor();event=p.waitForEvent('download');await p.locator('.pdf-results a').click();download=await event;doc=await PDFDocument.load(await readFile(await download.path()));assert.equal(doc.getPageCount(),3);
+ // Drop a real PDF onto the picker instead of using its file chooser.
+ await p.locator('.pdf-modern .editor-drop').scrollIntoViewIfNeeded();const transfer=await p.evaluateHandle(bytes=>{const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(bytes)],'dropped.pdf',{type:'application/pdf'}));dt.items.add(new File([new Uint8Array(bytes)],'dropped-second.pdf',{type:'application/pdf'}));return dt;},[...Buffer.from(await (await pdf('DROP',1)).save())]);
+ await p.locator('.pdf-modern .editor-drop').dispatchEvent('drop',{dataTransfer:transfer});await transfer.dispose();await p.getByText('dropped.pdf',{exact:true}).first().waitFor();assert.equal(await p.locator('.pdf-inputs li').count(),4);
+ await select('extract');const ext=await fixture('EXTRACT');await add('extract.pdf',ext.doc);
+ await p.locator('.pdf-page-card').first().waitFor();await p.waitForFunction(()=>document.querySelectorAll('.pdf-page-card canvas:not([hidden])').length===4);assert.deepEqual(await p.locator('.pdf-page-card').evaluateAll(cards=>cards.map(c=>c.querySelectorAll('canvas').length)),[1,1,1,1]);
+ await p.getByRole('checkbox',{name:'Pilih halaman 3',exact:true}).check();await p.getByRole('checkbox',{name:'Pilih halaman 1',exact:true}).check();
+ assert.deepEqual((await p.locator('.pdf-modern-controls input[readonly]').inputValue()).split(', ').sort(),['1','3']);
+ await click('Ekstrak halaman terpilih');await p.locator('.pdf-results a').waitFor();event=p.waitForEvent('download');await p.locator('.pdf-results a').click();download=await event;
+ const extractBuffer=await readFile(await download.path());doc=await PDFDocument.load(extractBuffer);assert.equal(doc.getPageCount(),2);
+ const {writeFile}=await import('node:fs/promises');await mkdir(process.env.CV_ARTIFACTS||'/tmp',{recursive:true});
+ const extractPath=(process.env.CV_ARTIFACTS||'/tmp')+'/carkit-extract-check.pdf';await writeFile(extractPath,extractBuffer);
+ const {execFileSync}=await import('node:child_process');const text=execFileSync('pdftotext',[extractPath,'-'],{encoding:'utf8'});assert.match(text,/EXTRACT [13]/);
+ // Drag the second selected page before the first, then inspect the resulting order.
+ if(process.env.CV_ARTIFACTS)await p.locator('.pdf-modern-preview').screenshot({path:process.env.CV_ARTIFACTS+'/carkit-extract-grid.png'});
+ const origin=p.getByRole('button',{name:'Seret halaman 3',exact:true}),target=p.locator('[data-page-number="1"]');await origin.scrollIntoViewIfNeeded();const from=await origin.boundingBox(),to=await target.boundingBox();await p.mouse.move(from.x+from.width/2,from.y+from.height/2);await p.mouse.down();await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await p.mouse.up();assert.equal(await p.locator('.pdf-modern-controls input[readonly]').inputValue(),'3, 1');await new Promise(resolve=>setTimeout(resolve,80)); // DnD suppresses the synthetic click just after pointer-up.
+ await p.getByRole('button',{name:'Majukan halaman 1',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.pdf-modern-controls input[readonly]').value==='1, 3');
+ await p.getByRole('button',{name:'Mundurkan halaman 1',exact:true}).click();assert.equal(await p.locator('.pdf-modern-controls input[readonly]').inputValue(),'3, 1');
+ await click('Ekstrak halaman terpilih');await p.locator('.pdf-results a').waitFor();event=p.waitForEvent('download');await p.locator('.pdf-results a').click();download=await event;await writeFile(extractPath,await readFile(await download.path()));assert.ok(execFileSync('pdftotext',[extractPath,'-'],{encoding:'utf8'}).indexOf('EXTRACT 3')<execFileSync('pdftotext',[extractPath,'-'],{encoding:'utf8'}).indexOf('EXTRACT 1'));
+ await p.setViewportSize({width:390,height:850});
+ const touch=await ctx.newCDPSession(p);await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ const handle=p.getByRole('button',{name:'Seret halaman 1',exact:true});await handle.evaluate(el=>{const a=el.getBoundingClientRect(),b=document.querySelector('[data-page-number="3"]').getBoundingClientRect();window.scrollBy(0,(a.top+a.height/2+b.top+b.height/2)/2-innerHeight/2);});
+ const start=await handle.boundingBox(),end=await p.locator('[data-page-number="3"]').boundingBox();
+ const x=start.x+start.width/2,y=start.y+start.height/2,ex=end.x+end.width/2,ey=end.y+end.height/2;
+ assert.ok(y>0&&y<850&&ey>0&&ey<850);
+ await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+ for(let i=1;i<=12;i++)await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+(ex-x)*i/12,y:y+(ey-y)*i/12}]});
+ await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.equal(await p.locator('.pdf-modern-controls input[readonly]').inputValue(),'1, 3');
+ await p.setViewportSize({width:1440,height:1000});
+ await select('split');const split=await fixture('SPLIT',3);await add('split.pdf',split.doc);assert.equal(await p.locator('.pdf-page-card').count(),3);
+ await p.getByRole('checkbox',{name:'Pilih halaman 1',exact:true}).check();await p.getByRole('checkbox',{name:'Pilih halaman 3',exact:true}).check();await click('Tambah bagian');await p.getByRole('checkbox',{name:'Pilih halaman 2',exact:true}).check();
+ await click('Pisahkan PDF');await p.locator('.pdf-results a').first().waitFor();assert.equal(await p.locator('.pdf-results a').count(),2);
+ event=p.waitForEvent('download');await p.locator('.pdf-results a').first().click();download=await event;doc=await PDFDocument.load(await readFile(await download.path()));assert.equal(doc.getPageCount(),2);
+ await select('compress');const compress=await fixture('COMPRESS',2);await add('compress.pdf',compress.doc);
+ await p.locator('.pdf-compare img').first().waitFor();await p.locator('.pdf-compare img').nth(1).waitFor({timeout:45000});
+ assert.ok((await p.locator('.pdf-live-image').evaluateAll(imgs=>imgs.map(i=>i.naturalWidth))).every(n=>n>0));
+ await p.locator('.pdf-results a').first().waitFor({timeout:45000});event=p.waitForEvent('download');await p.locator('.pdf-results a').click();download=await event;doc=await PDFDocument.load(await readFile(await download.path()));assert.equal(doc.getPageCount(),2);assert.match(doc.getPage(0).node.Resources().toString(),/XObject/);
+ await p.getByLabel('Halaman pratinjau').selectOption('2');await p.waitForFunction(()=>document.querySelectorAll('.pdf-compare canvas:not([hidden])').length===2);
+ await p.getByLabel('Kualitas raster').selectOption('small');await p.locator('.pdf-results a').waitFor();
+ await p.setViewportSize({width:390,height:850});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
+ assert.deepEqual(errors,[]);console.log('PASS PDF: append multiple files and drop, page grids, selected/reordered extraction, independent split parts, live raster comparison and valid downloads');
+}finally{await ctx.close();await browser.close();}

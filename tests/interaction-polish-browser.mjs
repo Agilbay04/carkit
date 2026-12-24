@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(process.env.CV_PLAYWRIGHT||process.env.HOME+'/works/Mattermost-Agent/package.json');
+const {chromium}=require('playwright');
+const base=process.env.CV_BASE||'http://127.0.0.1:4293';
+const browser=await chromium.launch();
+try{
+ const p=await browser.newPage({viewport:{width:1440,height:900},colorScheme:'dark'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(base+'/#/data');
+ const rail=p.locator('.rail');const wide=(await rail.boundingBox()).width;
+ await p.getByRole('button',{name:'Ringkas sidebar'}).click();assert.ok((await rail.boundingBox()).width<wide);await p.reload();
+ await p.getByRole('button',{name:'Lebarkan sidebar'}).waitFor();await p.getByRole('navigation',{name:'Navigasi utama'}).getByRole('link',{name:'Beranda',exact:true}).click();
+ await p.getByRole('heading',{name:'Beranda',exact:true}).waitFor();await p.getByRole('button',{name:'Lebarkan sidebar'}).click();
+ await p.goto(base+'/#/data');await p.getByRole('button',{name:'English',exact:true}).click();
+ const open=p.getByRole('button',{name:'Start deletion'});await open.click();const modal=p.getByRole('dialog',{name:'Delete data'});
+ const token=modal.getByLabel('Type DELETE to confirm');await token.fill('HAPUS');assert.equal(await modal.getByRole('button',{name:'Delete permanently'}).isEnabled(),false);
+ await token.fill('DELETE');assert.equal(await modal.getByRole('button',{name:'Delete permanently'}).isEnabled(),true);
+ if(process.env.CV_ARTIFACTS)await modal.screenshot({path:process.env.CV_ARTIFACTS+'/carkit-confirm-delete.png'});
+ await p.keyboard.press('Escape');await modal.waitFor({state:'hidden'});assert.equal(await open.evaluate(el=>el===document.activeElement),true);
+ await p.setViewportSize({width:390,height:850});assert.equal(await p.locator('.sidebar-toggle').isVisible(),false);
+ await p.getByRole('button',{name:'Bahasa Indonesia',exact:true}).click();await p.getByRole('button',{name:'Mulai penghapusan'}).click();
+ const idModal=p.getByRole('dialog',{name:'Hapus data'});await idModal.getByLabel('Ketik HAPUS untuk mengonfirmasi').fill('HAPUS');await idModal.getByRole('button',{name:'Hapus permanen'}).click();await idModal.waitFor({state:'hidden'});
+ await p.goto(base+'/#/surat');await p.getByRole('button',{name:'Buat surat',exact:true}).click();await p.getByLabel('Jenis surat').selectOption('offer');await p.getByLabel('Tanggal mulai kerja').fill('2099-03-10');assert.equal(await p.getByLabel('Tanggal mulai kerja').getAttribute('max'),null);await p.getByText('Tersimpan',{exact:true}).waitFor();await p.reload();await p.getByLabel('Tanggal mulai kerja').waitFor();assert.equal(await p.getByLabel('Tanggal mulai kerja').inputValue(),'2099-03-10');
+ await p.goto(base+'/#/photo');const fixture=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=120;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='#555555';ctx.fillRect(0,0,120,80);return [...atob(c.toDataURL().split(',')[1])].map(ch=>ch.charCodeAt(0));});
+ await p.locator('.photo-stage input[type=file]').setInputFiles({name:'qa.png',mimeType:'image/png',buffer:Buffer.from(fixture)});
+ const canvas=p.locator('.photo-live canvas');await canvas.waitFor();const info=()=>canvas.evaluate(c=>[c.width,c.height,c.getContext('2d').getImageData(10,10,1,1).data[0]]);
+ await p.waitForFunction(()=>document.querySelector('.photo-live canvas')?.width===120);const old=await info();
+ await p.getByRole('button',{name:'Perjelas otomatis',exact:true}).click();await p.waitForFunction(old=>document.querySelector('.photo-live canvas').getContext('2d').getImageData(10,10,1,1).data[0]!==old,old[2]);
+ await p.getByRole('button',{name:'1:1',exact:true}).click();await p.waitForFunction(()=>{const c=document.querySelector('.photo-live canvas');return c?.width===c?.height;});assert.ok((await info())[0]<=120);assert.equal(await p.getByRole('link',{name:'Unduh foto'}).count(),0);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));assert.deepEqual(errors,[]);
+ console.log('PASS desktop sidebar persistence/toggle, mobile isolation, ID/EN reset modal with focus restore, real live photo crop and edited pixels');
+}finally{await browser.close();}
