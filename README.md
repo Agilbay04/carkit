@@ -1,16 +1,16 @@
 # carkit — career toolkit
 
-Workspace local-first tanpa akun yang berfokus pada persiapan karier.
+A local-first, account-free workspace focused on career preparation.
 
-- **Pembuat CV:** autosave, duplikat, pratinjau A4, dan simpan PDF. Hasil berbasis teks, bukan jaminan lolos semua ATS.
-- **Pelacak Lamaran:** tabel dan Kanban, filter, relasi CV, serta ekspor CSV.
-- **Surat Lamaran:** draf surat lamaran atau penerimaan offering, pratinjau A4, penyimpanan lokal, dan ekspor PDF atau Word `.docx`.
-- **Photo Editor:** crop bebas atau rasio tetap, kecerahan, kontras, penajaman, resize, dan kompresi JPEG/WebP. Hasil ukuran ditampilkan apa adanya.
-- **Sign:** gambar, tulis, atau unggah tanda tangan visual; simpan beberapa varian, ekspor PNG, pakai di surat, atau tempelkan ke PDF offering.
-- **Alat PDF:** gabung, pisah, ekstrak, urutkan, dan kompresi raster opsional. File tidak diunggah.
+- **Job Tracker:** tables and Kanban, filters, CV relationships and CSV export.
+- **CV Builder:** autosave, duplicate, A4 preview and save PDF. Text based results, not a guarantee of passing all ATS.
+- **Cover Letters:** draft cover letter or offer acceptance, A4 preview, local storage, and export PDF or Word `.docx`.
+- **Photo Editor:** free crop or fixed ratio, brightness, contrast, sharpening, resize and JPEG/WebP compression. The measurement results are displayed as is.
+- **Signatures:** draw, write, or upload a visual signature; save multiple variants, export a PNG, use in a letter, or paste into a PDF offering.
+- **PDF Tools:** merge, split, extract, sort and optional raster compression. Files are not uploaded.
 
-Tanda tangan di carkit adalah **tanda tangan visual**, bukan sertifikat kriptografis. Hasil PDF/Word atau PDF yang ditempeli tanda tangan tidak otomatis tersertifikasi secara hukum.
+The signature in carkit is a **visual signature**, not a cryptographic certificate. The resulting PDF/Word or PDF with a signature is not automatically legally certified.
 
-Pengaturan data mencakup ekspor, gabungkan tanpa menimpa ID, ganti semua, dan reset. Cadangan JSON memuat data pribadi tanpa enkripsi; PDF dan foto sumber tidak disimpan sebagai file mentah.
+Data settings include export, merge without overwriting IDs, replace all, and reset. JSON backups contain personal data without encryption; Source PDFs and photos are not saved as raw files.
 
-Gunakan **Ctrl/⌘ K** atau **Cari alat** untuk membuka pencarian alat. Satu pilihan **ID/EN** di navbar mengatur seluruh antarmuka tanpa menerjemahkan isi dokumen pengguna. Arah desain dari riset MCP Inspo: navigasi Linear, panel Builder.io, permukaan Google Workspace, dan launcher Raycast. Tidak ada aset referensi yang disalin.
+Use **Ctrl/⌘ K** or **Search for tools** to open the tool search. A single **ID/EN** selection in the navbar organizes the entire interface without translating the contents of the user's document. Design direction from MCP Inspo research: Linear navigation, Builder.io panels, Google Workspace surfaces, and Raycast launcher. No reference assets are copied.
