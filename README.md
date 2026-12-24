@@ -1,4 +1,4 @@
-# carkit — Career Toolkit
+# carkit — career toolkit
 
 Workspace local-first tanpa akun yang berfokus pada persiapan karier.
 
