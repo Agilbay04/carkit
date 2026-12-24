@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.gitignore
+Dockerfile
+README.md
+PLANS.md
+SPECS.md
+*.log
+.env
+.env.*
+.github

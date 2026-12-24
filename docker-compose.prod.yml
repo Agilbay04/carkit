@@ -1,0 +1,12 @@
+name: carkit
+services:
+  carkit:
+    image: ${CARKIT_IMAGE:?Set CARKIT_IMAGE to the published SHA tag}
+    ports:
+      - "127.0.0.1:${APP_PORT:-4293}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
