@@ -3,3 +3,4 @@ dist/
 .env*
 PLANS.md
 SPECS.md
+/AGENTS.md
