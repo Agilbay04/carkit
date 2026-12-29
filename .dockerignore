@@ -4,6 +4,8 @@ dist
 .gitignore
 Dockerfile
 README.md
+AGENTS.md
+docs/screenshots/
 PLANS.md
 SPECS.md
 *.log
