@@ -1,7 +1,7 @@
+name: carkit
 services:
   carkit:
-    build: .
-    image: carkit:local
+    image: ghcr.io/agilbay04/carkit:${CARKIT_VERSION:-v0.1.0}
     ports:
       - "127.0.0.1:${APP_PORT:-4293}:8080"
     restart: unless-stopped
