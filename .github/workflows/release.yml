@@ -63,7 +63,30 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ github.ref_name }}
-      - name: Create GitHub release with generated notes
-        run: gh release create "$VERSION" --title "carkit $VERSION" --generate-notes
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          awk -v version="$VERSION" '
+            $0 ~ "^## \\[" version "\\]" { in_section = 1; next }
+            in_section && /^## \[/ { in_section = 0 }
+            in_section { print }
+          ' CHANGELOG.md | sed -e 's/[[:space:]]*$//' > release-notes.md
+          # Strip leading blank lines, and fail loudly if the section is empty/missing.
+          sed -i -e '/./,$!d' release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "No '## [$VERSION]' section found in CHANGELOG.md" >&2
+            exit 1
+          fi
+          cat release-notes.md >> release-notes-full.md
+          {
+            echo ""
+            echo "### Container image"
+            echo ""
+            echo "- \`ghcr.io/agilbay04/carkit:$VERSION\` (also pushed as \`latest\` and by commit SHA)."
+            echo "- Self-host: see the README."
+          } >> release-notes-full.md
+          cat release-notes-full.md
+      - name: Create GitHub release from CHANGELOG.md
+        run: gh release create "$VERSION" --title "carkit $VERSION" --notes-file release-notes-full.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
