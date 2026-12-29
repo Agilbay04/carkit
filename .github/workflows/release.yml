@@ -1,0 +1,69 @@
+name: Release carkit
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+permissions:
+  contents: read
+concurrency:
+  group: carkit-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: bash scripts/test-deploy-guard.sh
+      - run: docker build -t carkit:ci .
+      - run: bash scripts/smoke-image.sh carkit:ci
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Validate SemVer tag against package.json version
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Invalid SemVer tag: $VERSION (expected vMAJOR.MINOR.PATCH)" >&2; exit 1; }
+          pkg_version=$(node -p "require('./package.json').version")
+          [[ "v$pkg_version" == "$VERSION" ]] || { echo "Tag $VERSION does not match package.json version $pkg_version; bump package.json first" >&2; exit 1; }
+      - uses: docker/setup-buildx-action@v4.4.1
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/agilbay04/carkit:${{ github.ref_name }}
+            ghcr.io/agilbay04/carkit:${{ github.sha }}
+            ghcr.io/agilbay04/carkit:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+      - name: Create GitHub release with generated notes
+        run: gh release create "$VERSION" --title "carkit $VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
