@@ -67,6 +67,8 @@ jobs:
             ${{ env.CARKIT_IMAGE }}
             ghcr.io/agilbay04/carkit:latest
           labels: |
+            org.opencontainers.image.title=carkit
+            org.opencontainers.image.description=carkit — local-first career workspace (CV Builder, Job Tracker, Cover Letters, Photo Editor, Sign, PDF Tools)
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
       - uses: tailscale/github-action@v4
