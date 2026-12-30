@@ -102,3 +102,5 @@ Both examples listen on loopback only. For access from another device, put an HT
 ### Data Settings
 
 ![Data Settings with backup, restore and reset controls](docs/screenshots/data-settings.jpg)
+
+<!-- Refresh the deployment from main. -->
